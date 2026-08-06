@@ -1,0 +1,93 @@
+# ORBIT-MIND requirements
+# Install with:
+#   pip install -r requirements.txt --break-system-packages
+#
+# Or in a virtual environment (recommended for the finale):
+#   python3 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# CRITICAL: eccodes is a system-level dependency for cfgrib.
+# Install BEFORE pip packages:
+#   Ubuntu/Debian: sudo apt-get install libeccodes-dev
+#   macOS:         brew install eccodes
+#   Windows:       Use WSL2 with Ubuntu. Do not attempt native Windows.
+#
+# If cfgrib/eccodes is unavailable (e.g., restricted hackathon environment),
+# switch data_pipeline.py to NetCDF mode (xarray only). See README §4.
+
+# ---------------------------------------------------------------------------
+# Core scientific stack
+# ---------------------------------------------------------------------------
+numpy>=1.24.0
+scipy>=1.10.0
+xarray>=2023.1.0
+pandas>=2.0.0
+
+# ---------------------------------------------------------------------------
+# GRIB2 / NetCDF data handling
+# ---------------------------------------------------------------------------
+cfgrib>=0.9.10.4        # GRIB2 reading (NEPS-G, GEFS)
+eccodes>=1.5.0          # Python bindings for ecCodes (cfgrib dependency)
+netCDF4>=1.6.4          # NetCDF reading for MOSDAC and IMDAA
+h5py>=3.8.0             # HDF5 reading for older MOSDAC products
+rioxarray>=0.14.0       # Raster I/O helpers (optional, for land mask loading)
+global-land-mask>=1.0.0 # HARD REQUIREMENT, not optional: real GSHHG-derived
+                        # land/ocean mask, used by 12 other modules and
+                        # multiplying into population weighting, OPS masking,
+                        # coverage optimization, twin state, and InSAR
+                        # deformation flagging. Missing this package now
+                        # raises RuntimeError by default in
+                        # make_land_mask_real() rather than silently falling
+                        # back to the known-bad ~99%-land approximation (see
+                        # that function's docstring in data_pipeline.py, and
+                        # ORBIT_MIND_ALLOW_APPROXIMATE_LAND_MASK for the
+                        # explicit opt-in override if this truly cannot be
+                        # installed in a given environment).
+
+# ---------------------------------------------------------------------------
+# Orbital mechanics
+# ---------------------------------------------------------------------------
+skyfield>=1.46          # TLE propagation, ground track computation
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+streamlit>=1.28.0
+folium>=0.14.0
+streamlit-folium>=0.15.0
+branca>=0.6.0           # Folium colormap dependency
+matplotlib>=3.7.0       # Fallback PNG rendering if Folium is slow
+
+# ---------------------------------------------------------------------------
+# Optimization
+# ---------------------------------------------------------------------------
+# scipy.optimize.linprog is included in scipy — no separate install needed.
+# If you want the HiGHS LP solver (faster for large problems):
+highspy>=1.5.0          # Optional: pip install highspy
+
+# ---------------------------------------------------------------------------
+# Data access utilities
+# ---------------------------------------------------------------------------
+cdsapi>=0.6.1           # Copernicus Climate Data Store (TIGGE NEPS-G/GEFS access)
+requests>=2.28.0        # Celestrak TLE fetch fallback
+
+# ---------------------------------------------------------------------------
+# Geospatial
+# ---------------------------------------------------------------------------
+shapely>=2.0.0          # Point-in-polygon (backup to the custom implementation)
+pyproj>=3.5.0           # Coordinate reference system transforms
+
+# ---------------------------------------------------------------------------
+# Utilities
+# ---------------------------------------------------------------------------
+tqdm>=4.65.0            # Progress bars for calibration and bootstrap loops
+python-dateutil>=2.8.2  # Date parsing for GRIB2 timestamps
+
+# ---------------------------------------------------------------------------
+# NOT included — do not add during the finale
+# ---------------------------------------------------------------------------
+# torch / tensorflow — no deep learning. The ensemble is NEPS-G + GEFS.
+#                      Do not attempt to train anything during the finale.
+# gdal — heavy dependency. rioxarray is sufficient for land mask handling.
+# cartopy — heavy dependency with complex build chain. Use Folium instead.
